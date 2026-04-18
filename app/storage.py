@@ -1,8 +1,9 @@
 from typing import Any, Dict
 from uuid import uuid4
+from asyncio import Queue
 
 tasks_storage: Dict[str, Any] = {}
-
+task_queue: Queue = Queue()
 
 def create_task() -> str:
     task_id = str(uuid4())
