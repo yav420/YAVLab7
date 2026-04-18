@@ -18,6 +18,5 @@ async def long_running_task(task_id: str, input_data: dict):
 
 
 def sync_cpu_bound(data: dict) -> dict:
-    import time
     time.sleep(3)
     return {"computed": data.get("value", 0) * 2}

@@ -1,7 +1,7 @@
 from typing import Any, Dict
 from uuid import uuid4
 
-tasks_storage: Dict[str, Dict[str, Any]] = {}
+tasks_storage: Dict[str, Any] = {}
 
 
 def create_task() -> str:

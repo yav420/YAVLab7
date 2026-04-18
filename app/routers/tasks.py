@@ -1,15 +1,15 @@
-from fastapi import APIRouter, BackgroundTasks, HTTPException
+# app/routers/tasks.py
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Body
 from app.storage import create_task, get_task
-from app.tasks import long_running_task
-
+from app.tasks import long_running_task, sync_cpu_bound
+import asyncio
+import time
 router = APIRouter(tags=["tasks"])
 
 def send_email(email: str, message: str):
-    import time
     time.sleep(2)
-    print(f"Email sent to {email}: {message}")
-
-@router.post("/notify/email")
+    print(f"📧 Email sent to {email}: {message}")
+@router.post("/notify/email", tags=["notifications"])
 async def notify_email(email: str, message: str, background_tasks: BackgroundTasks):
     background_tasks.add_task(send_email, email, message)
     return {"status": "email will be sent in background"}
@@ -26,3 +26,8 @@ async def get_task_status(task_id: str):
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
     return task
+
+@router.post("/tasks/compute")
+async def compute_sync(data: dict):
+    result = await asyncio.to_thread(sync_cpu_bound, data)
+    return result
