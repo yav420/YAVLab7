@@ -1,13 +1,17 @@
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 from uuid import uuid4
 from asyncio import Queue
 
 tasks_storage: Dict[str, Any] = {}
 task_queue: Queue = Queue()
 
-def create_task() -> str:
+def create_task(callback_url: Optional[str] = None) -> str:
     task_id = str(uuid4())
-    tasks_storage[task_id] = {"status": "pending", "result": None}
+    tasks_storage[task_id] = {
+        "status": "pending",
+        "result": None,
+        "callback_url": callback_url
+    }
     return task_id
 
 
@@ -19,4 +23,7 @@ def update_task(task_id: str, status: str, result: Any = None):
 
 
 def get_task(task_id: str):
-    return tasks_storage.get(task_id)
+    task = tasks_storage.get(task_id)
+    if task:
+        return {k: v for k, v in task.items() if k != 'callback_url'}
+    return None
